@@ -957,4 +957,4 @@ app.use((err, _req, res, _next) => {
 });
 
 initStandards();
-app.listen(PORT, () => console.log(`Лабораторийн систем: http://localhost:${PORT}`));
+app.listen(PORT, '0.0.0.0', () => console.log(`Лабораторийн систем 0.0.0.0:${PORT} дээр ажиллаж байна`));

@@ -12,7 +12,7 @@
     "mail:test": "node --env-file-if-exists=.env --no-warnings=ExperimentalWarning server/mail-test.js"
   },
   "engines": {
-    "node": ">=22.13"
+    "node": ">=22.13 <25"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",
