@@ -52,11 +52,11 @@ data/              Өгөгдлийн сан ба нэвтрэх кодын CSV 
 3. Командууд:
    - **Build Command:** `npm ci`
    - **Start Command:** `npm start`
-4. **Environment** хэсэгт `NODE_ENV=production`, `ADMIN_USER`, хүчтэй `ADMIN_PASSWORD`-ийг тохируулна. AI хэрэглэх бол `OPENAI_API_KEY` эсвэл `AI_PROVIDER=anthropic` болон `ANTHROPIC_API_KEY`-ийг энд нэмнэ. Бусад сонголтыг [.env.example](.env.example)-ээс харна. Нууц утгуудыг GitHub-д биш Render-ийн Environment хэсэгт хадгална. `PORT`-ийг Render өөрөө өгнө.
+4. **Environment** хэсэгт `NODE_ENV=production`, `ADMIN_USER`, хүчтэй `ADMIN_PASSWORD`-ийг тохируулна. AI хэрэглэх бол `OPENAI_API_KEY` эсвэл `AI_PROVIDER=anthropic` болон `ANTHROPIC_API_KEY`-ийг энд нэмнэ. `.env` файл заавал шаардлагагүй: Render-ийн орчны хувьсагчдыг сервер шууд уншина. Бусад сонголтыг [.env.example](.env.example)-ээс харна. Нууц утгуудыг GitHub-д биш Render-ийн Environment хэсэгт хадгална. `PORT`-ийг Render өөрөө өгнө.
 5. **Disk** холбоод mount path-ийг `/opt/render/project/src/data` болгоно. SQLite өгөгдөл, шифрийн түлхүүр энэ хавтаст хадгалагдана. Render-ийн дискгүй filesystem дахин асаах эсвэл deploy хийхэд цэвэрлэгддэг тул хадгалах өгөгдөлтэй бол disk хэрэгтэй. Disk нь төлбөртэй web service шаарддаг.
 6. **Create Web Service** дарж deploy хийнэ. `APP_URL` ашигладаг имэйл холбоос хэрэглэх бол Render-ийн үүсгэсэн `https://...onrender.com` хаягийг Environment хэсэгт `APP_URL` болгон тохируулна.
 
-Сервер Render-ийн `PORT` утгыг ашиглаж, `0.0.0.0` дээр сонсохоор тохирсон. `.env` файлгүй үед нууц тохиргоог Render-ийн орчны хувьсагчдаас уншина.
+Сервер Render-ийн `PORT` утгыг ашиглаж, `0.0.0.0` дээр сонсдог.
 
 ## Аюулгүй байдал
 
