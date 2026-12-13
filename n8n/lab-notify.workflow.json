@@ -1,0 +1,551 @@
+{
+  "id": "labNotifyFlow001",
+  "name": "Лаб мэдэгдэл (Google Sheets → Gmail)",
+  "nodes": [
+    {
+      "id": "09c8ac22-8c8b-4e0e-9175-6bc203d6b928",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "983900b4-6eab-45f3-aa18-ca9ab031133a",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lab-notify",
+        "authentication": "headerAuth",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "labSharedSecret01",
+          "name": "Lab shared secret"
+        }
+      }
+    },
+    {
+      "id": "7092022d-bdb6-430e-a380-585fc3955df3",
+      "name": "Мөр бэлдэх",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5c2f100c-5a7d-435a-b2f5-79cc753d449a",
+              "name": "Огноо",
+              "value": "={{ $now.setZone('Asia/Ulaanbaatar').toFormat('yyyy-MM-dd HH:mm:ss.SSS') }}",
+              "type": "string"
+            },
+            {
+              "id": "8c3cbff6-8e38-4381-a628-d246c82f0d16",
+              "name": "Төрөл",
+              "value": "={{ $('Webhook').item.json.body.type === 'result' ? 'Хариу гарсан' : 'Мессеж' }}",
+              "type": "string"
+            },
+            {
+              "id": "f4e4d042-7bc0-443b-9d1d-231071c0d928",
+              "name": "Хүлээн авагч",
+              "value": "={{ ($('Webhook').item.json.body.to || []).join(', ') }}",
+              "type": "string"
+            },
+            {
+              "id": "bbaf9300-08a1-4511-a03c-c4a55a8dfcfa",
+              "name": "Гарчиг",
+              "value": "={{ $('Webhook').item.json.body.subject || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f147855f-5204-4517-9958-32bdbd50c7ca",
+              "name": "Харилцагч",
+              "value": "={{ $('Webhook').item.json.body.clientName || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "63230947-602a-4259-b922-8fe738495d11",
+              "name": "Илгээгч",
+              "value": "={{ $('Webhook').item.json.body.fromName || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "bae0f1f8-c5db-41ab-a4f7-310b9c3f127e",
+              "name": "Дээж",
+              "value": "={{ $('Webhook').item.json.body.sampleRef || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "e8183e4a-bb28-4876-9b98-8338e02c3da7",
+              "name": "Дүгнэлт",
+              "value": "={{ $('Webhook').item.json.body.compliance === 'pass' ? 'Хангасан' : $('Webhook').item.json.body.compliance === 'fail' ? 'Хангаагүй' : '' }}",
+              "type": "string"
+            },
+            {
+              "id": "583aab29-3798-4bb7-bab4-dd1fba94e250",
+              "name": "Агуулга",
+              "value": "={{ $('Webhook').item.json.body.body || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "db562e37-fe64-420a-926f-ff8f53c74b43",
+              "name": "Холбоос",
+              "value": "={{ $('Webhook').item.json.body.link || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "0ee6536f-d1a8-43b9-ab20-68afd102d6fc",
+              "name": "Төлөв",
+              "value": "Хүлээгдэж буй",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "0976d4e2-36a4-4e97-9660-6d1508112773",
+      "name": "Sheet-д мөр нэмэх",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1PxDWCNj_lqeiu-cpF0YxxfE4K1tGuElkYo5nMLUinXY"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1659572557"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {
+          "handlingExtraData": "insertInNewColumn",
+          "cellFormat": "RAW"
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "TIGdw0lCu1eg9Z42",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "id": "8651528b-01bd-4afe-a667-16df83dd7106",
+      "name": "Google Sheets Trigger",
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        320
+      ],
+      "parameters": {
+        "authentication": "triggerOAuth2",
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1PxDWCNj_lqeiu-cpF0YxxfE4K1tGuElkYo5nMLUinXY"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1659572557"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "7YAqhPSqcoeOWvR8",
+          "name": "Google Sheets Trigger account 4"
+        }
+      }
+    },
+    {
+      "id": "2af9e335-d517-4e14-bf7c-8e8ddf5babf4",
+      "name": "Илгээх үү?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        360,
+        320
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "6ebd97cf-7e82-4908-872a-56897288e0b2",
+              "leftValue": "={{ $json['Хүлээн авагч'] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "25516ed7-38a9-4bf9-bbee-b5485e83f3ea",
+              "leftValue": "={{ ['', 'Хүлээгдэж буй'].includes(String($json['Төлөв'] ?? '').trim()) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "4e98b15a-ac7c-404a-b26b-dbf2dc169860",
+      "name": "Gmail илгээх",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        700,
+        300
+      ],
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "={{ $json['Хүлээн авагч'] }}",
+        "subject": "={{ $json['Гарчиг'] || 'Лаб Ассистент мэдэгдэл' }}",
+        "emailType": "html",
+        "message": "={{ (() => { const e = (s) => String(s ?? '').replace(/[&<>\"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'})[c]); const r = $json;\nconst isResult = r['Төрөл'] === 'Хариу гарсан';\nconst intro = isResult\n  ? '<p><b>' + e(r['Харилцагч']) + '</b> танаа,</p><p>Таны өгсөн дээжийн <b>шинжилгээний хариу гарлаа</b>.</p>'\n  : (r['Илгээгч'] ? '<p><b>' + e(r['Илгээгч']) + '</b> танд мессеж бичлээ:</p>' : '');\nconst v = r['Дүгнэлт'];\nconst verdict = v ? '<p style=\"margin:10px 0;padding:10px 14px;border-radius:12px;font-weight:bold;background:' + (v === 'Хангасан' ? '#e6f7ea;color:#0f7a28\">✓ Стандарт шаардлага хангасан' : v === 'Хангаагүй' ? '#fdeaea;color:#a82727\">✕ Стандарт шаардлага хангаагүй' : '#f1f5fc;color:#4f5f82\">' + e(v)) + '</p>' : '';\nconst sample = r['Дээж'] ? '<p style=\"margin:0 0 8px;font-size:12px;color:#3d7cf5\">Дээж: ' + e(r['Дээж']) + '</p>' : '';\nconst body = r['Агуулга'] ? '<div style=\"background:#f1f5fc;border-radius:12px;padding:12px 14px;white-space:pre-wrap;line-height:1.5\">' + e(r['Агуулга']) + '</div>' : '';\nconst link = r['Холбоос'] ? '<p style=\"margin:20px 0 0\"><a href=\"' + e(r['Холбоос']) + '\" style=\"background:#3d7cf5;color:#fff;text-decoration:none;padding:10px 18px;border-radius:10px;font-weight:bold\">' + (isResult ? 'Хариугаа харах' : 'Сайтад нэвтэрч хариу бичих') + '</a></p>' : '';\nreturn '<div style=\"font-family:Arial,sans-serif;max-width:520px;margin:auto;color:#1e2640\">'\n + '<div style=\"background:#3d7cf5;color:#fff;padding:16px 20px;border-radius:14px 14px 0 0;font-weight:bold;font-size:16px\">Лаб Ассистент</div>'\n + '<div style=\"border:1px solid #e7edf6;border-top:0;padding:20px;border-radius:0 0 14px 14px\">'\n + intro + sample + verdict + body + link\n + '<p style=\"margin:20px 0 0;font-size:11px;color:#8b93a7\">Энэ имэйл автоматаар илгээгдсэн.</p>'\n + '</div></div>'; })() }}",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Лаб Ассистент"
+        }
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "L8MNIGWwJlUkM20t",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "id": "2b6b3226-336e-40ab-8e1c-9640593e77e7",
+      "name": "Огноотой юу?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1060,
+        220
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "a52112cb-feed-4539-aa49-6f16e70f4dc4",
+              "leftValue": "={{ $('Google Sheets Trigger').item.json['Огноо'] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "4f377dbc-7d42-420b-b998-fc55422ff243",
+      "name": "Огноотой юу? (алдаа)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1060,
+        440
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "4f1b213a-9b08-4a23-b104-642d1c6e348b",
+              "leftValue": "={{ $('Google Sheets Trigger').item.json['Огноо'] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a61cc6da-e778-4950-9b90-06c99c1db1a2",
+      "name": "Төлөв: Илгээсэн",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1340,
+        220
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1PxDWCNj_lqeiu-cpF0YxxfE4K1tGuElkYo5nMLUinXY"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1659572557"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Огноо": "={{ $('Google Sheets Trigger').item.json['Огноо'] }}",
+            "Төлөв": "={{ 'Илгээсэн ' + $now.setZone('Asia/Ulaanbaatar').toFormat('yyyy-MM-dd HH:mm') }}"
+          },
+          "matchingColumns": [
+            "Огноо"
+          ],
+          "schema": [
+            {
+              "id": "Огноо",
+              "displayName": "Огноо",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Төлөв",
+              "displayName": "Төлөв",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "TIGdw0lCu1eg9Z42",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "id": "a3dc870f-498f-4250-b782-083f8b0d4a2d",
+      "name": "Төлөв: Алдаа",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1340,
+        440
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1PxDWCNj_lqeiu-cpF0YxxfE4K1tGuElkYo5nMLUinXY"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1659572557"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Огноо": "={{ $('Google Sheets Trigger').item.json['Огноо'] }}",
+            "Төлөв": "={{ 'Алдаа: ' + ($json.error?.message || $json.error || 'тодорхойгүй') }}"
+          },
+          "matchingColumns": [
+            "Огноо"
+          ],
+          "schema": [
+            {
+              "id": "Огноо",
+              "displayName": "Огноо",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Төлөв",
+              "displayName": "Төлөв",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "TIGdw0lCu1eg9Z42",
+          "name": "Google Sheets account 2"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Мөр бэлдэх",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Мөр бэлдэх": {
+      "main": [
+        [
+          {
+            "node": "Sheet-д мөр нэмэх",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Илгээх үү?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Илгээх үү?": {
+      "main": [
+        [
+          {
+            "node": "Gmail илгээх",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Gmail илгээх": {
+      "main": [
+        [
+          {
+            "node": "Огноотой юу?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Огноотой юу? (алдаа)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Огноотой юу?": {
+      "main": [
+        [
+          {
+            "node": "Төлөв: Илгээсэн",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Огноотой юу? (алдаа)": {
+      "main": [
+        [
+          {
+            "node": "Төлөв: Алдаа",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "active": false
+}
